@@ -1,0 +1,1955 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TripNest — Your Adventure Starts Here</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --sand: #F5EDD8;
+  --sand-dark: #E8D9B8;
+  --terra: #C4622D;
+  --terra-dark: #9E4A1E;
+  --terra-light: #E8845A;
+  --forest: #3D5A3E;
+  --forest-light: #5C7D5E;
+  --gold: #D4A017;
+  --gold-light: #F0C040;
+  --cream: #FDFAF3;
+  --charcoal: #2C2420;
+  --charcoal-mid: #4A3F38;
+  --warm-gray: #8B7D74;
+  --card-bg: #FFFDF7;
+  --border: rgba(196,98,45,0.15);
+  --shadow: 0 4px 24px rgba(44,36,32,0.10);
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--cream);
+  color: var(--charcoal);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== PAGES ===== */
+.page { 
+  display: none; 
+  min-height: 100vh; 
+  opacity: 0; 
+  transition: opacity 0.5s ease-in-out;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+}
+.page.active { 
+  display: block; 
+  opacity: 1; 
+}
+
+/* ===== SECTIONS ===== */
+.section { 
+  display: none; 
+  opacity: 0; 
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: calc(100vh - 64px);
+}
+.section.active { 
+  display: block; 
+  opacity: 1; 
+}
+
+/* ===== TOAST ===== */
+#toast {
+  position: fixed; bottom: 32px; right: 32px; z-index: 9999;
+  background: var(--charcoal); color: var(--sand);
+  padding: 14px 22px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500;
+  opacity: 0; transform: translateY(16px);
+  transition: all 0.3s ease; pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+
+/* ===== LOGIN PAGE ===== */
+#page-login {
+  background: var(--charcoal);
+  display: flex; align-items: stretch; min-height: 100vh;
+}
+.login-left {
+  flex: 1; background: var(--forest);
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  padding: 60px 40px; position: relative; overflow: hidden;
+}
+.login-left::before {
+  content: '';
+  position: absolute; top: -80px; right: -80px;
+  width: 320px; height: 320px;
+  background: rgba(196,98,45,0.15); border-radius: 50%;
+}
+.login-left::after {
+  content: '';
+  position: absolute; bottom: -60px; left: -60px;
+  width: 240px; height: 240px;
+  background: rgba(212,160,23,0.12); border-radius: 50%;
+}
+.login-brand {
+  font-family: var(--font-display);
+  font-size: 52px; font-weight: 700;
+  color: var(--sand); line-height: 1;
+  margin-bottom: 16px; position: relative; z-index: 1;
+}
+.login-brand span { color: var(--terra-light); }
+.login-tagline {
+  color: rgba(245,237,216,0.7);
+  font-size: 17px; font-weight: 300;
+  text-align: center; max-width: 280px;
+  line-height: 1.6; position: relative; z-index: 1;
+}
+.login-deco {
+  font-size: 120px; opacity: 0.08;
+  position: absolute; bottom: 20px; right: 20px;
+  color: var(--sand);
+}
+
+.login-right {
+  width: 460px; background: var(--cream);
+  display: flex; flex-direction: column;
+  justify-content: center; padding: 60px 48px;
+}
+.login-title {
+  font-family: var(--font-display);
+  font-size: 32px; font-weight: 600;
+  color: var(--charcoal); margin-bottom: 8px;
+}
+.login-sub {
+  color: var(--warm-gray); font-size: 14px;
+  margin-bottom: 36px;
+}
+.form-group { margin-bottom: 20px; }
+.form-group label {
+  display: block; font-size: 13px;
+  font-weight: 500; color: var(--charcoal-mid);
+  margin-bottom: 7px; letter-spacing: 0.02em;
+}
+.form-group input, .form-group select {
+  width: 100%; padding: 13px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: white; font-family: var(--font-body);
+  font-size: 15px; color: var(--charcoal);
+  transition: border-color 0.2s;
+  outline: none;
+}
+.form-group input:focus, .form-group select:focus {
+  border-color: var(--terra);
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 13px 28px;
+  border: none; border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 15px;
+  font-weight: 500; cursor: pointer;
+  transition: all 0.2s ease; text-decoration: none;
+}
+.btn-primary {
+  background: var(--terra); color: white;
+}
+.btn-primary:hover { background: var(--terra-dark); transform: translateY(-1px); }
+.btn-secondary {
+  background: transparent; color: var(--terra);
+  border: 1.5px solid var(--terra);
+}
+.btn-secondary:hover { background: rgba(196,98,45,0.06); }
+.btn-full { width: 100%; }
+.btn-sm { padding: 9px 18px; font-size: 13px; }
+.btn-danger { background: #c0392b; color: white; }
+.btn-danger:hover { background: #a93226; }
+.btn-success { background: var(--forest); color: white; }
+.btn-success:hover { background: var(--forest-light); }
+.btn-gold { background: var(--gold); color: white; }
+.btn-gold:hover { background: #b8870f; }
+
+.login-switch {
+  text-align: center; margin-top: 24px;
+  font-size: 14px; color: var(--warm-gray);
+}
+.login-switch a {
+  color: var(--terra); font-weight: 500;
+  cursor: pointer; text-decoration: none;
+}
+.login-switch a:hover { text-decoration: underline; }
+.login-error {
+  background: #fdecea; color: #c0392b;
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 13px; margin-bottom: 16px; display: none;
+}
+
+/* ===== NAVBAR ===== */
+#navbar {
+  background: var(--charcoal);
+  padding: 0 40px; display: flex;
+  align-items: center; justify-content: space-between;
+  height: 64px; position: sticky; top: 0; z-index: 1000;
+}
+.nav-brand {
+  font-family: var(--font-display);
+  font-size: 26px; font-weight: 700;
+  color: var(--sand); cursor: pointer;
+}
+.nav-brand span { color: var(--terra-light); }
+.nav-links {
+  display: flex; align-items: center; gap: 4px;
+}
+.nav-link {
+  color: rgba(245,237,216,0.75);
+  font-size: 14px; font-weight: 500;
+  padding: 8px 16px; border-radius: 6px;
+  cursor: pointer; transition: all 0.2s;
+  border: none; background: none; font-family: var(--font-body);
+}
+.nav-link:hover, .nav-link.active {
+  color: var(--sand); background: rgba(196,98,45,0.2);
+}
+.nav-link.active { color: var(--terra-light); }
+.nav-right {
+  display: flex; align-items: center; gap: 16px;
+}
+.nav-user {
+  color: var(--sand-dark); font-size: 13px;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--terra); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+}
+.badge-admin {
+  background: var(--gold); color: var(--charcoal);
+  font-size: 10px; font-weight: 600;
+  padding: 2px 7px; border-radius: 20px; letter-spacing: 0.05em;
+}
+.btn-logout {
+  background: rgba(255,255,255,0.08);
+  color: var(--sand); border: 1px solid rgba(255,255,255,0.12);
+  padding: 7px 16px; border-radius: 6px;
+  font-size: 13px; cursor: pointer; font-family: var(--font-body);
+  transition: all 0.2s;
+}
+.btn-logout:hover { background: rgba(255,255,255,0.14); }
+
+/* ===== CONTENT WRAPPER ===== */
+.content { padding: 40px; max-width: 1200px; margin: 0 auto; }
+
+/* ===== SECTION HEADERS ===== */
+.section-header { margin-bottom: 32px; }
+.section-title {
+  font-family: var(--font-display);
+  font-size: 34px; font-weight: 600;
+  color: var(--charcoal); line-height: 1.2;
+}
+.section-title span { color: var(--terra); }
+.section-sub {
+  color: var(--warm-gray); font-size: 15px;
+  margin-top: 6px;
+}
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+/* ===== HOME PAGE ===== */
+.hero {
+  background: linear-gradient(135deg, var(--forest) 0%, var(--charcoal) 100%);
+  padding: 80px 40px; text-align: center; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: -100px; left: -100px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(196,98,45,0.2) 0%, transparent 70%);
+}
+.hero::after {
+  content: '';
+  position: absolute; bottom: -80px; right: -80px;
+  width: 360px; height: 360px;
+  background: radial-gradient(circle, rgba(212,160,23,0.15) 0%, transparent 70%);
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: 58px; font-weight: 700;
+  color: var(--sand); line-height: 1.1;
+  position: relative; z-index: 1;
+}
+.hero-title em { color: var(--terra-light); font-style: normal; }
+.hero-sub {
+  color: rgba(245,237,216,0.75);
+  font-size: 18px; margin-top: 16px;
+  max-width: 560px; margin-left: auto; margin-right: auto;
+  line-height: 1.7; position: relative; z-index: 1;
+}
+.hero-actions {
+  margin-top: 36px; display: flex;
+  gap: 16px; justify-content: center;
+  position: relative; z-index: 1;
+}
+
+.stats-bar {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; background: var(--border); margin: 0;
+}
+.stat-item {
+  background: var(--sand); padding: 24px;
+  text-align: center;
+}
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 32px; font-weight: 700; color: var(--terra);
+}
+.stat-lbl {
+  font-size: 13px; color: var(--warm-gray);
+  margin-top: 4px; font-weight: 500;
+}
+
+.destinations-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px; margin-top: 24px;
+}
+.dest-card {
+  border-radius: var(--radius);
+  overflow: hidden; cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: var(--shadow);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+}
+.dest-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(44,36,32,0.16); }
+.dest-img {
+  height: 160px; display: flex;
+  align-items: center; justify-content: center;
+  font-size: 64px; position: relative;
+}
+.dest-badge {
+  position: absolute; top: 12px; right: 12px;
+  background: var(--terra); color: white;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: 20px;
+}
+.dest-body { padding: 16px; }
+.dest-name {
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 600;
+  color: var(--charcoal);
+}
+.dest-region {
+  font-size: 12px; color: var(--warm-gray);
+  margin-top: 2px; font-weight: 500;
+}
+.dest-info {
+  display: flex; gap: 12px; margin-top: 10px;
+  font-size: 12px; color: var(--warm-gray);
+}
+.dest-info span {
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* ===== BUDGET PLANNER ===== */
+.budget-grid {
+  display: grid; grid-template-columns: 380px 1fr;
+  gap: 28px; align-items: start;
+}
+.budget-form .form-group { margin-bottom: 18px; }
+.budget-form input[type=number],
+.budget-form select,
+.budget-form input[type=text] {
+  width: 100%; padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 14px;
+  color: var(--charcoal); background: white; outline: none;
+}
+.budget-form input:focus, .budget-form select:focus {
+  border-color: var(--terra);
+}
+.budget-form label {
+  font-size: 13px; font-weight: 500;
+  color: var(--charcoal-mid); display: block; margin-bottom: 6px;
+}
+.budget-results { }
+.budget-summary {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 14px; margin-bottom: 24px;
+}
+.bsum-card {
+  background: var(--sand);
+  border-radius: var(--radius-sm);
+  padding: 16px; text-align: center;
+  border: 1px solid var(--sand-dark);
+}
+.bsum-label { font-size: 12px; color: var(--warm-gray); font-weight: 500; }
+.bsum-value {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 700; color: var(--terra);
+  margin-top: 4px;
+}
+.bsum-value.green { color: var(--forest); }
+.bsum-value.red { color: #c0392b; }
+
+.plan-sections { display: flex; flex-direction: column; gap: 14px; }
+.plan-section {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.plan-section-header {
+  background: var(--sand); padding: 12px 16px;
+  display: flex; align-items: center;
+  justify-content: space-between; cursor: pointer;
+}
+.plan-section-title {
+  font-size: 14px; font-weight: 600;
+  color: var(--charcoal); display: flex;
+  align-items: center; gap: 8px;
+}
+.plan-section-amt {
+  font-weight: 600; font-size: 14px; color: var(--terra);
+}
+.plan-section-body {
+  padding: 14px 16px; background: white;
+  display: none;
+}
+.plan-section-body.open { display: block; }
+.plan-item {
+  display: flex; justify-content: space-between;
+  align-items: center; padding: 8px 0;
+  border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.plan-item:last-child { border-bottom: none; }
+.plan-item-name { color: var(--charcoal); }
+.plan-item-cost { color: var(--forest); font-weight: 500; }
+
+.progress-bar-container { margin: 14px 0; }
+.progress-bar-label {
+  display: flex; justify-content: space-between;
+  font-size: 12px; color: var(--warm-gray); margin-bottom: 6px;
+}
+.progress-bar {
+  height: 8px; border-radius: 4px;
+  background: var(--sand-dark); overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 4px;
+  background: var(--terra); transition: width 0.6s ease;
+}
+.progress-bar-fill.over { background: #c0392b; }
+
+/* ===== COUNTRY GUIDE ===== */
+.country-filter {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px;
+}
+.filter-btn {
+  padding: 8px 18px; border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: white; color: var(--charcoal-mid);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: all 0.2s; font-family: var(--font-body);
+}
+.filter-btn:hover, .filter-btn.active {
+  background: var(--terra); color: white; border-color: var(--terra);
+}
+.countries-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+.country-card {
+  background: var(--card-bg); border-radius: var(--radius);
+  border: 1px solid var(--border); overflow: hidden;
+  transition: all 0.2s; cursor: pointer; box-shadow: var(--shadow);
+}
+.country-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(44,36,32,0.14); }
+.country-flag {
+  height: 100px; display: flex; align-items: center;
+  justify-content: center; font-size: 56px; position: relative;
+}
+.country-body { padding: 18px; }
+.country-name {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 600; color: var(--charcoal);
+}
+.country-region {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--terra); margin-top: 2px;
+}
+.country-meta {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-top: 14px;
+}
+.cmeta-item {
+  background: var(--sand); padding: 8px 10px;
+  border-radius: 6px;
+}
+.cmeta-label { font-size: 10px; color: var(--warm-gray); font-weight: 600; text-transform: uppercase; }
+.cmeta-value { font-size: 13px; color: var(--charcoal); font-weight: 500; margin-top: 2px; }
+.country-highlights {
+  margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px;
+}
+.highlight-tag {
+  background: rgba(196,98,45,0.08);
+  color: var(--terra-dark); font-size: 11px;
+  padding: 4px 10px; border-radius: 20px; font-weight: 500;
+}
+
+/* ===== BOOKINGS ===== */
+.booking-form-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.booking-form-grid .form-group { margin-bottom: 0; }
+.booking-form-grid input, .booking-form-grid select {
+  width: 100%; padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-family: var(--font-body);
+  font-size: 14px; color: var(--charcoal); background: white;
+  outline: none;
+}
+.booking-form-grid input:focus, .booking-form-grid select:focus {
+  border-color: var(--terra);
+}
+.booking-form-grid label {
+  font-size: 13px; font-weight: 500;
+  color: var(--charcoal-mid); display: block; margin-bottom: 6px;
+}
+.bookings-table-wrap { overflow-x: auto; margin-top: 24px; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  background: var(--sand); padding: 12px 14px;
+  text-align: left; font-size: 12px; font-weight: 600;
+  color: var(--charcoal-mid); text-transform: uppercase;
+  letter-spacing: 0.04em; border-bottom: 2px solid var(--sand-dark);
+}
+tbody td {
+  padding: 13px 14px; font-size: 14px;
+  border-bottom: 1px solid var(--border); color: var(--charcoal);
+  vertical-align: middle;
+}
+tbody tr:hover { background: var(--sand); }
+.status-badge {
+  display: inline-block; padding: 4px 10px;
+  border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+.status-confirmed { background: #e9f7ef; color: #27ae60; }
+.status-pending { background: #fef9e7; color: #d4ac0d; }
+.status-cancelled { background: #fdecea; color: #c0392b; }
+
+/* ===== ADMIN PANEL ===== */
+.admin-tabs {
+  display: flex; gap: 4px; margin-bottom: 28px;
+  border-bottom: 2px solid var(--border); padding-bottom: 0;
+}
+.admin-tab {
+  padding: 10px 20px; border: none; background: none;
+  font-family: var(--font-body); font-size: 14px;
+  font-weight: 500; color: var(--warm-gray);
+  cursor: pointer; border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: all 0.2s;
+}
+.admin-tab:hover { color: var(--terra); }
+.admin-tab.active { color: var(--terra); border-bottom-color: var(--terra); }
+.admin-section { display: none; }
+.admin-section.active { display: block; }
+
+.users-table thead th, .users-table tbody td { padding: 11px 12px; }
+.admin-actions { display: flex; gap: 8px; }
+
+.dest-form-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 14px; margin-bottom: 20px;
+}
+.dest-form-grid .form-group { margin: 0; }
+.dest-form-grid input, .dest-form-grid select, .dest-form-grid textarea {
+  width: 100%; padding: 11px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-family: var(--font-body);
+  font-size: 14px; color: var(--charcoal); background: white;
+  outline: none;
+}
+.dest-form-grid input:focus, .dest-form-grid select:focus { border-color: var(--terra); }
+.dest-form-grid label {
+  font-size: 12px; font-weight: 500;
+  color: var(--charcoal-mid); display: block; margin-bottom: 5px;
+}
+.full-span { grid-column: 1 / -1; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(44,36,32,0.55);
+  z-index: 2000; display: none;
+  align-items: center; justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.modal-overlay.open { 
+  display: flex; 
+  opacity: 1; 
+}
+.modal {
+  background: var(--cream); border-radius: var(--radius);
+  padding: 32px; max-width: 520px; width: 90%;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(44,36,32,0.25);
+  transform: scale(0.95);
+  transition: transform 0.3s ease;
+}
+.modal-overlay.open .modal {
+  transform: scale(1);
+}
+
+/* ===== MMT PAGE ===== */
+.mmt-hero {
+  background: var(--charcoal);
+  padding: 50px 40px; display: flex;
+  align-items: center; gap: 40px;
+}
+.mmt-hero-text { flex: 1; }
+.mmt-hero-title {
+  font-family: var(--font-display);
+  font-size: 42px; font-weight: 700;
+  color: var(--sand); line-height: 1.1;
+}
+.mmt-hero-title span { color: var(--terra-light); }
+.mmt-hero-sub {
+  color: rgba(245,237,216,0.65);
+  font-size: 16px; margin-top: 12px;
+}
+.mmt-search-box {
+  background: var(--cream); border-radius: var(--radius);
+  padding: 24px; flex: 1; min-width: 380px;
+}
+.mmt-tabs {
+  display: flex; gap: 8px; margin-bottom: 18px;
+}
+.mmt-tab {
+  padding: 8px 16px; border-radius: 6px;
+  border: 1.5px solid var(--border);
+  background: white; font-size: 13px; font-weight: 500;
+  color: var(--charcoal-mid); cursor: pointer;
+  font-family: var(--font-body); transition: all 0.2s;
+}
+.mmt-tab.active {
+  background: var(--terra); color: white; border-color: var(--terra);
+}
+.search-row {
+  display: flex; gap: 10px; align-items: flex-end;
+}
+.search-row .form-group { flex: 1; margin: 0; }
+.search-row input, .search-row select {
+  width: 100%; padding: 11px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-family: var(--font-body);
+  font-size: 14px; color: var(--charcoal); background: white;
+  outline: none;
+}
+.search-row input:focus { border-color: var(--terra); }
+.search-row label {
+  font-size: 12px; font-weight: 500;
+  color: var(--charcoal-mid); display: block; margin-bottom: 5px;
+}
+
+.search-results { margin-top: 28px; }
+.result-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 20px;
+  transition: box-shadow 0.2s;
+}
+.result-card:hover { box-shadow: var(--shadow); }
+.result-icon {
+  width: 52px; height: 52px; border-radius: 10px;
+  background: var(--sand); display: flex;
+  align-items: center; justify-content: center; font-size: 26px;
+  flex-shrink: 0;
+}
+.result-info { flex: 1; }
+.result-title {
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 600; color: var(--charcoal);
+}
+.result-meta {
+  font-size: 13px; color: var(--warm-gray); margin-top: 4px;
+}
+.result-tags { display: flex; gap: 6px; margin-top: 8px; }
+.result-tag {
+  background: var(--sand); color: var(--charcoal-mid);
+  font-size: 11px; padding: 3px 9px;
+  border-radius: 20px; font-weight: 500;
+}
+.result-price { text-align: right; flex-shrink: 0; }
+.result-amount {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 700; color: var(--terra);
+}
+.result-per { font-size: 12px; color: var(--warm-gray); margin-top: 2px; }
+
+/* ===== REGISTER ===== */
+.register-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+}
+.register-grid .form-group { margin: 0; }
+.register-grid input, .register-grid select {
+  width: 100%; padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-family: var(--font-body);
+  font-size: 14px; color: var(--charcoal); background: white; outline: none;
+}
+.register-grid input:focus, .register-grid select:focus { border-color: var(--terra); }
+.register-grid label {
+  font-size: 13px; font-weight: 500;
+  color: var(--charcoal-mid); display: block; margin-bottom: 6px;
+}
+
+/* ===== TRIP DETAIL MODAL ===== */
+.trip-day {
+  border-left: 3px solid var(--terra);
+  padding-left: 16px; margin-bottom: 16px;
+}
+.trip-day-title {
+  font-weight: 600; font-size: 15px;
+  color: var(--charcoal); margin-bottom: 6px;
+}
+.trip-activity {
+  font-size: 13px; color: var(--charcoal-mid);
+  padding: 5px 0; display: flex; align-items: center; gap: 8px;
+}
+.trip-activity::before {
+  content: '•'; color: var(--terra); font-size: 18px; line-height: 1;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .login-left { display: none; }
+  .login-right { width: 100%; padding: 40px 28px; }
+  .budget-grid { grid-template-columns: 1fr; }
+  .mmt-hero { flex-direction: column; }
+  .mmt-search-box { min-width: 0; width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- =================== LOGIN PAGE =================== -->
+<div id="page-login" class="page active">
+  <div style="display:flex;align-items:stretch;min-height:100vh;">
+    <div class="login-left">
+      <div class="login-brand">Trip<span>Nest</span></div>
+      <div class="login-tagline">Plan smarter trips within your budget. Explore the world your way.</div>
+      <div class="login-deco">✈</div>
+    </div>
+    <div class="login-right" id="login-form-wrap">
+      <div class="login-title">Welcome back</div>
+      <div class="login-sub">Sign in to plan your next adventure</div>
+      <div class="login-error" id="login-error">Invalid username or password.</div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="Enter your username"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password"/>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In →</button>
+      <div class="login-switch">
+        Don't have an account? <a onclick="showRegister()">Create one</a>
+      </div>
+      <div style="margin-top:20px;padding:12px;background:var(--sand);border-radius:8px;font-size:12px;color:var(--charcoal-mid);">
+        <strong>Demo credentials:</strong><br/>
+        Admin: <code>admin</code> / <code>admin123</code><br/>
+        User: <code>user</code> / <code>user123</code>
+      </div>
+    </div>
+    <!-- REGISTER FORM -->
+    <div class="login-right" id="register-form-wrap" style="display:none;">
+      <div class="login-title">Create account</div>
+      <div class="login-sub">Join TripNest and start planning</div>
+      <div class="login-error" id="reg-error"></div>
+      <div class="register-grid">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" id="reg-fname" placeholder="John"/>
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="reg-lname" placeholder="Doe"/>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Username</label>
+          <input type="text" id="reg-username" placeholder="Choose a username"/>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="john@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-pass" placeholder="Password"/>
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="reg-pass2" placeholder="Repeat password"/>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:18px" onclick="doRegister()">Create Account →</button>
+      <div class="login-switch" style="margin-top:14px">
+        Already have an account? <a onclick="showLogin()">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MAIN APP =================== -->
+<div id="page-app" class="page">
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <div class="nav-brand" onclick="showSection('home')">Trip<span>Nest</span></div>
+    <div class="nav-links">
+      <button class="nav-link active" id="nav-home" onclick="showSection('home')">🏠 Home</button>
+      <button class="nav-link" id="nav-mmt" onclick="showSection('mmt')">✈ Book Travel</button>
+      <button class="nav-link" id="nav-budget" onclick="showSection('budget')">💰 Budget Planner</button>
+      <button class="nav-link" id="nav-guide" onclick="showSection('guide')">🌍 Country Guide</button>
+      <button class="nav-link" id="nav-bookings" onclick="showSection('bookings')">📋 My Bookings</button>
+      <button class="nav-link admin-only" id="nav-admin" onclick="showSection('admin')" style="display:none">⚙ Admin</button>
+    </div>
+    <div class="nav-right">
+      <div class="nav-user">
+        <div class="nav-avatar" id="nav-avatar">U</div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--sand)" id="nav-name">User</div>
+          <div id="nav-role-badge"></div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SECTIONS -->
+  <!-- HOME -->
+  <div id="section-home" class="section active">
+    <div class="hero">
+      <div class="hero-title">Explore the World,<br/><em>Your Budget, Your Way</em></div>
+      <div class="hero-sub">Enter your budget and TripNest builds a complete trip plan — flights, hotels, food, and experiences — all within your spend.</div>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="showSection('budget')">Plan My Trip 🗺</button>
+        <button class="btn btn-secondary" style="color:var(--sand);border-color:var(--sand-dark)" onclick="showSection('mmt')">Book Now ✈</button>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-item"><div class="stat-num">50+</div><div class="stat-lbl">Destinations</div></div>
+      <div class="stat-item"><div class="stat-num">₹500</div><div class="stat-lbl">Min Budget</div></div>
+      <div class="stat-item"><div class="stat-num">1000+</div><div class="stat-lbl">Trip Plans Made</div></div>
+      <div class="stat-item"><div class="stat-num">4.9★</div><div class="stat-lbl">User Rating</div></div>
+    </div>
+    <div class="content">
+      <div class="section-header">
+        <div class="section-title">Popular <span>Destinations</span></div>
+        <div class="section-sub">Handpicked adventures for every budget and taste</div>
+      </div>
+      <div class="destinations-grid" id="home-destinations"></div>
+    </div>
+  </div>
+
+  <!-- MMT (Book Travel) -->
+  <div id="section-mmt" class="section" style="display:none">
+    <div class="mmt-hero">
+      <div class="mmt-hero-text">
+        <div class="mmt-hero-title">Find & Book<br/><span>Flights · Hotels · Trains</span></div>
+        <div class="mmt-hero-sub">Best prices across all travel categories. Budget-smart suggestions included.</div>
+      </div>
+      <div class="mmt-search-box">
+        <div class="mmt-tabs">
+          <button class="mmt-tab active" onclick="setMMTTab('flights',this)">✈ Flights</button>
+          <button class="mmt-tab" onclick="setMMTTab('hotels',this)">🏨 Hotels</button>
+          <button class="mmt-tab" onclick="setMMTTab('trains',this)">🚂 Trains</button>
+          <button class="mmt-tab" onclick="setMMTTab('buses',this)">🚌 Buses</button>
+        </div>
+        <!-- FLIGHTS -->
+        <div id="mmt-flights">
+          <div class="search-row" style="flex-wrap:wrap;">
+            <div class="form-group" style="min-width:140px;">
+              <label>From</label>
+              <input type="text" id="fl-from" placeholder="Delhi (DEL)" value="Delhi"/>
+            </div>
+            <div class="form-group" style="min-width:140px;">
+              <label>To</label>
+              <input type="text" id="fl-to" placeholder="Mumbai (BOM)"/>
+            </div>
+            <div class="form-group" style="min-width:130px;">
+              <label>Date</label>
+              <input type="date" id="fl-date"/>
+            </div>
+            <div class="form-group" style="min-width:80px;">
+              <label>Class</label>
+              <select id="fl-class">
+                <option>Economy</option>
+                <option>Business</option>
+                <option>First</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:10px;width:100%;" onclick="searchMMT('flights')">Search Flights 🔍</button>
+        </div>
+        <!-- HOTELS -->
+        <div id="mmt-hotels" style="display:none">
+          <div class="search-row" style="flex-wrap:wrap;">
+            <div class="form-group" style="flex:2;min-width:180px;">
+              <label>City / Destination</label>
+              <input type="text" id="ht-city" placeholder="Goa, Paris, Tokyo..."/>
+            </div>
+            <div class="form-group" style="min-width:130px;">
+              <label>Check-in</label>
+              <input type="date" id="ht-cin"/>
+            </div>
+            <div class="form-group" style="min-width:130px;">
+              <label>Check-out</label>
+              <input type="date" id="ht-cout"/>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:10px;width:100%;" onclick="searchMMT('hotels')">Search Hotels 🔍</button>
+        </div>
+        <!-- TRAINS -->
+        <div id="mmt-trains" style="display:none">
+          <div class="search-row" style="flex-wrap:wrap;">
+            <div class="form-group" style="min-width:140px;">
+              <label>From</label>
+              <input type="text" id="tr-from" placeholder="New Delhi"/>
+            </div>
+            <div class="form-group" style="min-width:140px;">
+              <label>To</label>
+              <input type="text" id="tr-to" placeholder="Mumbai CST"/>
+            </div>
+            <div class="form-group" style="min-width:130px;">
+              <label>Date</label>
+              <input type="date" id="tr-date"/>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:10px;width:100%;" onclick="searchMMT('trains')">Search Trains 🔍</button>
+        </div>
+        <!-- BUSES -->
+        <div id="mmt-buses" style="display:none">
+          <div class="search-row" style="flex-wrap:wrap;">
+            <div class="form-group" style="min-width:140px;">
+              <label>From</label>
+              <input type="text" id="bu-from" placeholder="Bangalore"/>
+            </div>
+            <div class="form-group" style="min-width:140px;">
+              <label>To</label>
+              <input type="text" id="bu-to" placeholder="Chennai"/>
+            </div>
+            <div class="form-group" style="min-width:130px;">
+              <label>Date</label>
+              <input type="date" id="bu-date"/>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:10px;width:100%;" onclick="searchMMT('buses')">Search Buses 🔍</button>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+      <div id="mmt-results" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- BUDGET PLANNER -->
+  <div id="section-budget" class="section" style="display:none">
+    <div class="content">
+      <div class="section-header">
+        <div class="section-title">💰 Budget <span>Planner</span></div>
+        <div class="section-sub">Enter your total budget and TripNest will craft a complete trip plan for you</div>
+      </div>
+      <div class="budget-grid">
+        <div class="card budget-form">
+          <div class="form-group">
+            <label>Total Budget (₹)</label>
+            <input type="number" id="bp-budget" placeholder="e.g. 50000" min="500"/>
+          </div>
+          <div class="form-group">
+            <label>Destination</label>
+            <select id="bp-dest">
+              <option value="">-- Select Destination --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Duration (Days)</label>
+            <input type="number" id="bp-days" placeholder="e.g. 7" min="1" max="30" value="5"/>
+          </div>
+          <div class="form-group">
+            <label>Travelers</label>
+            <input type="number" id="bp-travelers" placeholder="e.g. 2" min="1" max="10" value="2"/>
+          </div>
+          <div class="form-group">
+            <label>Travel Style</label>
+            <select id="bp-style">
+              <option value="budget">Budget Backpacker</option>
+              <option value="mid" selected>Mid-range Explorer</option>
+              <option value="luxury">Luxury Traveler</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="generateBudgetPlan()">Generate Trip Plan 🗺</button>
+        </div>
+        <div id="budget-output">
+          <div style="background:var(--sand);border-radius:var(--radius);padding:40px;text-align:center;color:var(--warm-gray);">
+            <div style="font-size:64px;opacity:0.4">💰</div>
+            <div style="font-size:16px;margin-top:12px;">Fill in your budget details and click <strong>Generate Trip Plan</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUNTRY GUIDE -->
+  <div id="section-guide" class="section" style="display:none">
+    <div class="content">
+      <div class="section-header">
+        <div class="section-title">🌍 Country <span>Guide</span></div>
+        <div class="section-sub">Explore destinations with budget estimates, best times to visit, and travel tips</div>
+      </div>
+      <div class="country-filter" id="country-filters"></div>
+      <div class="countries-grid" id="countries-grid"></div>
+    </div>
+  </div>
+
+  <!-- MY BOOKINGS -->
+  <div id="section-bookings" class="section" style="display:none">
+    <div class="content">
+      <div class="section-header">
+        <div class="section-title">📋 My <span>Bookings</span></div>
+        <div class="section-sub">All your travel bookings in one place</div>
+      </div>
+      <div class="card" style="margin-bottom:28px;">
+        <div style="font-weight:600;font-size:16px;margin-bottom:18px;color:var(--charcoal)">+ New Booking</div>
+        <div class="booking-form-grid">
+          <div class="form-group">
+            <label>Trip Name</label>
+            <input type="text" id="bk-name" placeholder="e.g. Goa Beach Trip"/>
+          </div>
+          <div class="form-group">
+            <label>Destination</label>
+            <select id="bk-dest"></select>
+          </div>
+          <div class="form-group">
+            <label>Departure Date</label>
+            <input type="date" id="bk-depart"/>
+          </div>
+          <div class="form-group">
+            <label>Return Date</label>
+            <input type="date" id="bk-return"/>
+          </div>
+          <div class="form-group">
+            <label>Travelers</label>
+            <input type="number" id="bk-travelers" value="2" min="1"/>
+          </div>
+          <div class="form-group">
+            <label>Estimated Cost (₹)</label>
+            <input type="number" id="bk-cost" placeholder="e.g. 25000"/>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px" onclick="addBooking()">Add Booking ✓</button>
+      </div>
+      <div class="bookings-table-wrap">
+        <table id="bookings-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Trip</th><th>Destination</th>
+              <th>Departure</th><th>Return</th>
+              <th>Travelers</th><th>Cost</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="section-admin" class="section" style="display:none">
+    <div class="content">
+      <div class="section-header">
+        <div class="section-title">⚙ Admin <span>Panel</span></div>
+        <div class="section-sub">Manage users, destinations, and bookings</div>
+      </div>
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="setAdminTab('users',this)">👥 Users</button>
+        <button class="admin-tab" onclick="setAdminTab('destinations',this)">🗺 Destinations</button>
+        <button class="admin-tab" onclick="setAdminTab('allbookings',this)">📋 All Bookings</button>
+        <button class="admin-tab" onclick="setAdminTab('stats',this)">📊 Stats</button>
+      </div>
+      <!-- USERS -->
+      <div id="admin-users" class="admin-section active">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div style="font-weight:600;color:var(--charcoal);">Registered Users</div>
+          </div>
+          <div class="bookings-table-wrap">
+            <table class="users-table">
+              <thead>
+                <tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Bookings</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- DESTINATIONS -->
+      <div id="admin-destinations" class="admin-section">
+        <div class="card" style="margin-bottom:20px;">
+          <div style="font-weight:600;font-size:15px;margin-bottom:16px;color:var(--charcoal)">Add / Edit Destination</div>
+          <div class="dest-form-grid">
+            <div class="form-group">
+              <label>Country / City Name</label>
+              <input type="text" id="dest-name" placeholder="e.g. Paris"/>
+            </div>
+            <div class="form-group">
+              <label>Region</label>
+              <select id="dest-region">
+                <option>India</option><option>Europe</option>
+                <option>Southeast Asia</option><option>USA & Americas</option>
+                <option>Japan</option><option>China</option>
+                <option>Middle East</option><option>Africa</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Flag / Emoji</label>
+              <input type="text" id="dest-flag" placeholder="🗼"/>
+            </div>
+            <div class="form-group">
+              <label>Best Season</label>
+              <input type="text" id="dest-season" placeholder="Oct–Mar"/>
+            </div>
+            <div class="form-group">
+              <label>Avg Daily Cost (₹)</label>
+              <input type="number" id="dest-cost" placeholder="3500"/>
+            </div>
+            <div class="form-group">
+              <label>Currency</label>
+              <input type="text" id="dest-currency" placeholder="EUR / USD / INR"/>
+            </div>
+            <div class="form-group full-span">
+              <label>Highlights (comma separated)</label>
+              <input type="text" id="dest-highlights" placeholder="Eiffel Tower, Louvre, Seine River"/>
+            </div>
+          </div>
+          <input type="hidden" id="dest-edit-id" value=""/>
+          <button class="btn btn-primary" onclick="saveDest()">Save Destination ✓</button>
+          <button class="btn btn-secondary" onclick="clearDestForm()" style="margin-left:10px;">Clear</button>
+        </div>
+        <div class="bookings-table-wrap">
+          <table>
+            <thead>
+              <tr><th>Flag</th><th>Name</th><th>Region</th><th>Avg Cost/Day</th><th>Best Season</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="admin-dest-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- ALL BOOKINGS -->
+      <div id="admin-allbookings" class="admin-section">
+        <div class="card">
+          <div style="font-weight:600;margin-bottom:16px;color:var(--charcoal)">All User Bookings</div>
+          <div class="bookings-table-wrap">
+            <table>
+              <thead>
+                <tr><th>User</th><th>Trip</th><th>Destination</th><th>Date</th><th>Cost</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="admin-bookings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- STATS -->
+      <div id="admin-stats" class="admin-section">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;" id="admin-stats-cards"></div>
+        <div class="card">
+          <div style="font-weight:600;margin-bottom:14px;color:var(--charcoal)">Booking Revenue by Destination</div>
+          <div id="admin-dest-breakdown"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COUNTRY DETAIL MODAL -->
+<div class="modal-overlay" id="country-modal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <div class="modal-title" id="cmodal-title">Country</div>
+      <button class="modal-close" onclick="closeModal('country-modal')">✕</button>
+    </div>
+    <div id="cmodal-body"></div>
+  </div>
+</div>
+
+<!-- BOOKING DETAIL MODAL -->
+<div class="modal-overlay" id="trip-modal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <div class="modal-title" id="tmodal-title">Trip Plan</div>
+      <button class="modal-close" onclick="closeModal('trip-modal')">✕</button>
+    </div>
+    <div id="tmodal-body"></div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA STORE =====================
+const DB = {
+  get(key) { try { return JSON.parse(localStorage.getItem('tn_'+key)||'null'); } catch(e){return null;} },
+  set(key,val) { localStorage.setItem('tn_'+key, JSON.stringify(val)); },
+};
+
+function initDB() {
+  if (!DB.get('users')) {
+    DB.set('users', [
+      { username:'admin', password:'admin123', role:'admin', name:'Admin User', email:'admin@tripnest.com', fname:'Admin', lname:'User' },
+      { username:'user', password:'user123', role:'user', name:'Ravi Kumar', email:'ravi@example.com', fname:'Ravi', lname:'Kumar' },
+    ]);
+  }
+  if (!DB.get('destinations')) {
+    DB.set('destinations', [
+      { id:1, name:'Goa', region:'India', flag:'🏖', season:'Oct–Mar', costPerDay:2500, currency:'INR', highlights:['Beaches','Nightlife','Seafood','Portuguese Heritage','Water Sports'] },
+      { id:2, name:'Jaipur', region:'India', flag:'🏯', season:'Oct–Feb', costPerDay:1800, currency:'INR', highlights:['Amber Fort','Hawa Mahal','Pink City','Bazaars','Camel Rides'] },
+      { id:3, name:'Kerala', region:'India', flag:'🌿', season:'Sep–Mar', costPerDay:2200, currency:'INR', highlights:['Backwaters','Munnar Tea','Kovalam Beach','Spice Gardens','Houseboats'] },
+      { id:4, name:'Varanasi', region:'India', flag:'🪔', season:'Oct–Mar', costPerDay:1500, currency:'INR', highlights:['Ganga Ghats','Kashi Vishwanath','Sarnath','Boat Rides','Street Food'] },
+      { id:5, name:'Paris', region:'Europe', flag:'🗼', season:'Apr–Jun', costPerDay:9000, currency:'EUR', highlights:['Eiffel Tower','Louvre','Seine Cruise','Montmartre','Versailles'] },
+      { id:6, name:'Rome', region:'Europe', flag:'🏛', season:'Apr–Jun', costPerDay:8000, currency:'EUR', highlights:['Colosseum','Vatican','Trevi Fountain','Pasta & Gelato','Borghese Gallery'] },
+      { id:7, name:'Barcelona', region:'Europe', flag:'🦜', season:'May–Oct', costPerDay:8500, currency:'EUR', highlights:['Sagrada Familia','Park Güell','La Rambla','Flamenco','Tapas'] },
+      { id:8, name:'Bangkok', region:'Southeast Asia', flag:'🙏', season:'Nov–Feb', costPerDay:3500, currency:'THB', highlights:['Grand Palace','Street Food','Floating Markets','Tuk Tuks','Temples'] },
+      { id:9, name:'Bali', region:'Southeast Asia', flag:'🌺', season:'Apr–Sep', costPerDay:3000, currency:'IDR', highlights:['Ubud Rice Fields','Tanah Lot','Seminyak Beach','Yoga Retreats','Monkey Forest'] },
+      { id:10, name:'Singapore', region:'Southeast Asia', flag:'🦁', season:'Feb–Apr', costPerDay:6500, currency:'SGD', highlights:['Marina Bay Sands','Gardens by Bay','Hawker Centers','Universal Studios','Sentosa'] },
+      { id:11, name:'New York', region:'USA & Americas', flag:'🗽', season:'Sep–Nov', costPerDay:11000, currency:'USD', highlights:['Times Square','Central Park','Statue of Liberty','Brooklyn Bridge','Broadway'] },
+      { id:12, name:'Los Angeles', region:'USA & Americas', flag:'🎬', season:'Mar–May', costPerDay:10500, currency:'USD', highlights:['Hollywood','Venice Beach','Griffith Observatory','Getty Center','Disneyland'] },
+      { id:13, name:'Tokyo', region:'Japan', flag:'⛩', season:'Mar–May', costPerDay:7500, currency:'JPY', highlights:['Shibuya Crossing','Mt. Fuji','Shinjuku','Sushi & Ramen','Akihabara'] },
+      { id:14, name:'Kyoto', region:'Japan', flag:'🌸', season:'Mar–May', costPerDay:7000, currency:'JPY', highlights:['Fushimi Inari','Arashiyama Bamboo','Geisha District','Tea Ceremony','Nijo Castle'] },
+      { id:15, name:'Paris', region:'Europe', flag:'🗼', season:'Apr–Oct', costPerDay:9200, currency:'EUR', highlights:['Eiffel Tower','Musée d\'Orsay','Notre Dame','Champs-Élysées','Versailles'] },
+      { id:16, name:'Beijing', region:'China', flag:'🐉', season:'Apr–May', costPerDay:5500, currency:'CNY', highlights:['Great Wall','Forbidden City','Temple of Heaven','Hutongs','Peking Duck'] },
+      { id:17, name:'Shanghai', region:'China', flag:'🌃', season:'Apr–Jun', costPerDay:6000, currency:'CNY', highlights:['The Bund','Yu Garden','Xintiandi','Oriental Pearl Tower','Yuyuan Bazaar'] },
+    ]);
+  }
+  if (!DB.get('bookings')) { DB.set('bookings', []); }
+}
+
+// ===================== AUTH =====================
+let currentUser = null;
+let currentSection = 'home';
+
+function doLogin() {
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value;
+  const users = DB.get('users') || [];
+  const user = users.find(x => x.username === u && x.password === p);
+  if (!user) {
+    document.getElementById('login-error').style.display = 'block';
+    return;
+  }
+  document.getElementById('login-error').style.display = 'none';
+  currentUser = user;
+  enterApp();
+}
+
+function doRegister() {
+  const fname = document.getElementById('reg-fname').value.trim();
+  const lname = document.getElementById('reg-lname').value.trim();
+  const username = document.getElementById('reg-username').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  const errEl = document.getElementById('reg-error');
+  errEl.style.display = 'none';
+  if (!fname||!lname||!username||!email||!pass) { errEl.textContent='Please fill all fields.'; errEl.style.display='block'; return; }
+  if (pass !== pass2) { errEl.textContent='Passwords do not match.'; errEl.style.display='block'; return; }
+  const users = DB.get('users') || [];
+  if (users.find(x=>x.username===username)) { errEl.textContent='Username already taken.'; errEl.style.display='block'; return; }
+  const newUser = { username, password:pass, role:'user', name:fname+' '+lname, email, fname, lname };
+  users.push(newUser);
+  DB.set('users', users);
+  currentUser = newUser;
+  toast('Account created! Welcome to TripNest 🎉');
+  enterApp();
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('page-app').classList.remove('active');
+  document.getElementById('page-login').classList.add('active');
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  showLogin();
+}
+
+function showRegister() {
+  document.getElementById('login-form-wrap').style.display = 'none';
+  document.getElementById('register-form-wrap').style.display = 'flex';
+  document.getElementById('register-form-wrap').style.flexDirection = 'column';
+}
+function showLogin() {
+  document.getElementById('login-form-wrap').style.display = 'flex';
+  document.getElementById('login-form-wrap').style.flexDirection = 'column';
+  document.getElementById('register-form-wrap').style.display = 'none';
+}
+
+function enterApp() {
+  document.getElementById('page-login').classList.remove('active');
+  document.getElementById('page-app').classList.add('active');
+  document.getElementById('nav-avatar').textContent = (currentUser.fname||currentUser.name||'U')[0].toUpperCase();
+  document.getElementById('nav-name').textContent = currentUser.fname || currentUser.name;
+  const badge = document.getElementById('nav-role-badge');
+  if (currentUser.role === 'admin') {
+    badge.innerHTML = '<span class="badge-admin">ADMIN</span>';
+    document.getElementById('nav-admin').style.display = '';
+  } else {
+    badge.innerHTML = '';
+    document.getElementById('nav-admin').style.display = 'none';
+  }
+  populateDestSelects();
+  showSection('home');
+  renderHomeDestinations();
+  toast('Welcome back, ' + (currentUser.fname||currentUser.name) + '! ✈');
+}
+
+// ===================== NAVIGATION =====================
+function showSection(sec) {
+  if (currentSection === sec) return;
+  
+  const oldSection = document.getElementById('section-' + currentSection);
+  const newSection = document.getElementById('section-' + sec);
+  
+  if (!newSection) return;
+  
+  // Fade out current
+  if (oldSection) {
+    oldSection.style.opacity = '0';
+    setTimeout(() => {
+      document.querySelectorAll('.section').forEach(s => {
+        s.classList.remove('active');
+        s.style.display = 'none';
+      });
+      
+      // Fade in new
+      newSection.style.display = 'block';
+      newSection.classList.add('active');
+      newSection.style.opacity = '0';
+      
+      // Trigger reflow
+      void newSection.offsetWidth;
+      newSection.style.opacity = '1';
+    }, 200);
+  } else {
+    // First load
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    newSection.style.display = 'block';
+    newSection.classList.add('active');
+    newSection.style.opacity = '1';
+  }
+  
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + sec);
+  if (navEl) navEl.classList.add('active');
+  
+  currentSection = sec;
+  
+  if (sec === 'guide') renderCountryGuide();
+  if (sec === 'bookings') renderBookings();
+  if (sec === 'admin') {
+    if (currentUser.role !== 'admin') { 
+      showSection('home'); 
+      toast('Access denied.'); 
+      return; 
+    }
+    renderAdminUsers(); 
+    renderAdminDests(); 
+    renderAdminBookings(); 
+    renderAdminStats();
+  }
+}
+
+// ===================== TOAST =====================
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; 
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===================== MODAL =====================
+function closeModal(id) { 
+  const modal = document.getElementById(id);
+  modal.classList.remove('open'); 
+}
+
+// ===================== HOME =====================
+function renderHomeDestinations() {
+  const dests = DB.get('destinations') || [];
+  const featured = dests.slice(0, 8);
+  const grid = document.getElementById('home-destinations');
+  grid.innerHTML = featured.map(d => `
+    <div class="dest-card" onclick="openCountryModal(${d.id})">
+      <div class="dest-img" style="background:${getBg(d.region)}">
+        ${d.flag}
+        <div class="dest-badge">${d.region}</div>
+      </div>
+      <div class="dest-body">
+        <div class="dest-name">${d.name}</div>
+        <div class="dest-region">${d.currency} · ${d.season}</div>
+        <div class="dest-info">
+          <span>💰 ₹${d.costPerDay.toLocaleString()}/day</span>
+          <span>🌤 ${d.season}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getBg(region) {
+  const map = { 'India':'#FFF0E0','Europe':'#E8F0FE','Southeast Asia':'#E8F5E9','USA & Americas':'#FFF3E0','Japan':'#FCE4EC','China':'#FFEBEE' };
+  return map[region] || '#F5EDD8';
+}
+
+// ===================== MMT PAGE =====================
+let mmtTab = 'flights';
+function setMMTTab(tab, btn) {
+  mmtTab = tab;
+  ['flights','hotels','trains','buses'].forEach(t => {
+    document.getElementById('mmt-'+t).style.display = t===tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.mmt-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('mmt-results').innerHTML = '';
+}
+
+function searchMMT(type) {
+  const res = document.getElementById('mmt-results');
+  res.innerHTML = '<div style="text-align:center;padding:30px;color:var(--warm-gray);">🔍 Searching...</div>';
+  setTimeout(() => {
+    const results = generateMMTResults(type);
+    res.innerHTML = `<div style="font-weight:600;font-size:18px;margin-bottom:16px;color:var(--charcoal)">${results.length} Results Found</div>` +
+      results.map(r => `
+        <div class="result-card">
+          <div class="result-icon">${r.icon}</div>
+          <div class="result-info">
+            <div class="result-title">${r.title}</div>
+            <div class="result-meta">${r.meta}</div>
+            <div class="result-tags">${r.tags.map(t=>`<span class="result-tag">${t}</span>`).join('')}</div>
+          </div>
+          <div class="result-price">
+            <div class="result-amount">₹${r.price.toLocaleString()}</div>
+            <div class="result-per">${r.per}</div>
+            <button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="bookFromMMT('${r.title}',${r.price})">Book Now</button>
+          </div>
+        </div>
+      `).join('');
+  }, 900);
+}
+
+function generateMMTResults(type) {
+  if (type === 'flights') {
+    const from = document.getElementById('fl-from').value || 'Delhi';
+    const to = document.getElementById('fl-to').value || 'Destination';
+    const cls = document.getElementById('fl-class').value;
+    const mult = cls === 'Business' ? 3 : cls === 'First' ? 6 : 1;
+    return [
+      { icon:'✈', title:`IndiGo · ${from} → ${to}`, meta:'6:00 AM – 8:30 AM · 2h 30m · Non-stop', tags:['Non-stop','Free Meal','Web Check-in'], price:Math.round(3200*mult), per:'per person' },
+      { icon:'✈', title:`Air India · ${from} → ${to}`, meta:'9:15 AM – 12:00 PM · 2h 45m · Non-stop', tags:['Non-stop','Baggage 20kg','In-flight Entertainment'], price:Math.round(4100*mult), per:'per person' },
+      { icon:'✈', title:`SpiceJet · ${from} → ${to}`, meta:'2:00 PM – 5:10 PM · 3h 10m · 1 Stop', tags:['1 Stop','Lowest Fare','Extra Legroom'], price:Math.round(2700*mult), per:'per person' },
+      { icon:'✈', title:`Vistara · ${from} → ${to}`, meta:'7:00 PM – 9:20 PM · 2h 20m · Non-stop', tags:['Non-stop','Premium Economy','Meals Included'], price:Math.round(5500*mult), per:'per person' },
+    ];
+  }
+  if (type === 'hotels') {
+    const city = document.getElementById('ht-city').value || 'Destination';
+    return [
+      { icon:'🏨', title:`The Grand Residency, ${city}`, meta:'⭐⭐⭐⭐⭐ · Free WiFi · Breakfast Included', tags:['Pool','Spa','Free Cancellation'], price:8500, per:'per night' },
+      { icon:'🏩', title:`Comfort Inn & Suites, ${city}`, meta:'⭐⭐⭐⭐ · City Centre · Near Metro', tags:['AC Rooms','Parking','24/7 Service'], price:4200, per:'per night' },
+      { icon:'🏠', title:`Zostel Backpackers, ${city}`, meta:'⭐⭐⭐ · Hostel · Social Lounge', tags:['Dorm & Private','Kitchen','Great Reviews'], price:950, per:'per bed/night' },
+      { icon:'🌿', title:`Eco Resort & Spa, ${city}`, meta:'⭐⭐⭐⭐ · Nature Retreat · Yoga', tags:['Ayurveda','Organic Food','Pool'], price:6800, per:'per night' },
+    ];
+  }
+  if (type === 'trains') {
+    const from = document.getElementById('tr-from').value || 'Delhi';
+    const to = document.getElementById('tr-to').value || 'Destination';
+    return [
+      { icon:'🚂', title:`Rajdhani Express · ${from} → ${to}`, meta:'06:00 – 14:30 · 8h 30m · Rajdhani', tags:['AC Sleeper','Meals Included','IRCTC'], price:1800, per:'per person (2A)' },
+      { icon:'🚂', title:`Shatabdi Express · ${from} → ${to}`, meta:'06:15 – 12:00 · 5h 45m · Shatabdi', tags:['AC Chair Car','Snacks','Fast'], price:950, per:'per person' },
+      { icon:'🚂', title:`Duronto Express · ${from} → ${to}`, meta:'23:00 – 07:00 · 8h · Overnight', tags:['Sleeper/3A/2A','Pantry','Non-stop'], price:1400, per:'per person (3A)' },
+    ];
+  }
+  if (type === 'buses') {
+    const from = document.getElementById('bu-from').value || 'Bangalore';
+    const to = document.getElementById('bu-to').value || 'Destination';
+    return [
+      { icon:'🚌', title:`VRL Travels · ${from} → ${to}`, meta:'10:00 PM – 5:30 AM · 7h 30m · Sleeper', tags:['Sleeper','USB Charging','Tracked'], price:650, per:'per person' },
+      { icon:'🚌', title:`KSRTC Airavat · ${from} → ${to}`, meta:'06:00 AM – 12:30 PM · 6h 30m · AC', tags:['AC Volvo','Govt Bus','Economical'], price:420, per:'per person' },
+      { icon:'🚌', title:`RedBus Premium · ${from} → ${to}`, meta:'11:30 PM – 06:00 AM · 6h 30m', tags:['2+1 Sleeper','Blanket','Rating 4.5★'], price:780, per:'per person' },
+    ];
+  }
+  return [];
+}
+
+function bookFromMMT(title, price) {
+  document.getElementById('bk-name').value = title;
+  document.getElementById('bk-cost').value = price;
+  showSection('bookings');
+  toast('Prefilled booking details. Complete your booking below! 📋');
+}
+
+// ===================== BUDGET PLANNER =====================
+function generateBudgetPlan() {
+  const budget = parseFloat(document.getElementById('bp-budget').value);
+  const destId = parseInt(document.getElementById('bp-dest').value);
+  const days = parseInt(document.getElementById('bp-days').value) || 5;
+  const travelers = parseInt(document.getElementById('bp-travelers').value) || 1;
+  const style = document.getElementById('bp-style').value;
+  if (!budget || budget < 500) { toast('Please enter a valid budget (min ₹500)'); return; }
+  const dests = DB.get('destinations') || [];
+  const dest = dests.find(d => d.id === destId);
+  if (!dest) { toast('Please select a destination'); return; }
+
+  const mult = style === 'budget' ? 0.7 : style === 'luxury' ? 1.6 : 1.0;
+  const costPerPerson = dest.costPerDay * days * mult;
+  const totalCost = costPerPerson * travelers;
+  const flight = Math.round(dest.costPerDay * 1.8 * (style==='luxury'?3:style==='budget'?0.8:1.4));
+  const hotel = Math.round(dest.costPerDay * 0.4 * days * mult);
+  const food = Math.round(dest.costPerDay * 0.25 * days * travelers * mult);
+  const activities = Math.round(dest.costPerDay * 0.2 * days * travelers * mult);
+  const transport = Math.round(dest.costPerDay * 0.15 * days * travelers * mult);
+  const misc = Math.round(totalCost * 0.05);
+  const breakdown = { 'Flights': flight * travelers, 'Hotels': hotel * travelers, 'Food & Dining': food, 'Activities & Sightseeing': activities, 'Local Transport': transport, 'Miscellaneous': misc };
+  const totalEstimate = Object.values(breakdown).reduce((a,b)=>a+b,0);
+  const remaining = budget - totalEstimate;
+  const pct = Math.min(100, Math.round(totalEstimate / budget * 100));
+
+  let html = `
+    <div class="budget-summary">
+      <div class="bsum-card"><div class="bsum-label">Your Budget</div><div class="bsum-value">₹${budget.toLocaleString()}</div></div>
+      <div class="bsum-card"><div class="bsum-label">Estimated Cost</div><div class="bsum-value ${remaining<0?'red':''}">₹${totalEstimate.toLocaleString()}</div></div>
+      <div class="bsum-card"><div class="bsum-label">${remaining>=0?'Savings':'Over Budget'}</div><div class="bsum-value ${remaining>=0?'green':'red'}">₹${Math.abs(remaining).toLocaleString()}</div></div>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar-label"><span>Budget Used</span><span>${pct}%</span></div>
+      <div class="progress-bar"><div class="progress-bar-fill ${pct>100?'over':''}" style="width:${pct}%"></div></div>
+    </div>
+    <div style="background:var(--sand);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:16px;font-size:14px;">
+      <strong>🗺 ${dest.name} · ${days} Days · ${travelers} Traveler(s) · ${style==='budget'?'Budget':'style'==='luxury'?'Luxury':'Mid-range'} style</strong>
+    </div>
+    <div class="plan-sections">
+  `;
+
+  const icons = { 'Flights':'✈', 'Hotels':'🏨', 'Food & Dining':'🍽', 'Activities & Sightseeing':'🎭', 'Local Transport':'🚕', 'Miscellaneous':'💼' };
+  const details = {
+    'Flights': [`Economy flight x${travelers}`, `Airport taxes & fees`, `Baggage allowance`],
+    'Hotels': [`${Math.round(days * 0.7)} nights accommodation`, `Breakfast (${style==='luxury'?'Included':'Optional'})`, `Hotel taxes`],
+    'Food & Dining': [`Breakfast: ₹${Math.round(food*0.2/days/travelers)}/day/person`, `Lunch: ₹${Math.round(food*0.35/days/travelers)}/day/person`, `Dinner: ₹${Math.round(food*0.45/days/travelers)}/day/person`],
+    'Activities & Sightseeing': dest.highlights.slice(0,3).map(h=>`${h} entry`),
+    'Local Transport': [`Taxi/Auto rickshaws`, `Metro/Bus passes`, `Day trips`],
+    'Miscellaneous': [`Shopping & souvenirs`, `Travel insurance`, `Emergency buffer`],
+  };
+
+  Object.entries(breakdown).forEach(([key, val]) => {
+    const items = details[key] || [];
+    html += `
+      <div class="plan-section">
+        <div class="plan-section-header" onclick="togglePlanSection(this)">
+          <div class="plan-section-title">${icons[key]||'📌'} ${key}</div>
+          <div class="plan-section-amt">₹${val.toLocaleString()}</div>
+        </div>
+        <div class="plan-section-body">
+          ${items.map((item,i) => `<div class="plan-item"><div class="plan-item-name">${item}</div><div class="plan-item-cost">₹${Math.round(val/items.length).toLocaleString()}</div></div>`).join('')}
+        </div>
+      </div>
+    `;
+  });
+
+  html += `</div>
+    <div style="margin-top:20px;display:flex;gap:12px;">
+      <button class="btn btn-primary" onclick="saveFromBudget('${dest.name}',${totalEstimate})">Save as Booking 📋</button>
+      <button class="btn btn-secondary" onclick="showSection('mmt')">Book Flights/Hotels ✈</button>
+    </div>
+  `;
+
+  document.getElementById('budget-output').innerHTML = html;
+}
+
+function togglePlanSection(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function saveFromBudget(destName, cost) {
+  const dests = DB.get('destinations') || [];
+  const dest = dests.find(d => d.name === destName);
+  if (dest) {
+    document.getElementById('bk-dest').value = dest.id;
+    document.getElementById('bk-cost').value = cost;
+    document.getElementById('bk-name').value = 'Trip to ' + destName;
+  }
+  showSection('bookings');
+  toast('Budget plan saved! Complete your booking. 📋');
+}
+
+// ===================== COUNTRY GUIDE =====================
+function renderCountryGuide() {
+  const dests = DB.get('destinations') || [];
+  const regions = ['All', ...new Set(dests.map(d => d.region))];
+  const filters = document.getElementById('country-filters');
+  filters.innerHTML = regions.map((r, i) =>
+    `<button class="filter-btn ${i===0?'active':''}" onclick="filterCountries('${r}', this)">${r}</button>`
+  ).join('');
+  renderCountryCards('All');
+}
+
+function filterCountries(region, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCountryCards(region);
+}
+
+function renderCountryCards(region) {
+  const dests = DB.get('destinations') || [];
+  const filtered = region === 'All' ? dests : dests.filter(d => d.region === region);
+  const grid = document.getElementById('countries-grid');
+  grid.innerHTML = filtered.map(d => `
+    <div class="country-card" onclick="openCountryModal(${d.id})">
+      <div class="country-flag" style="background:${getBg(d.region)}">${d.flag}</div>
+      <div class="country-body">
+        <div class="country-name">${d.name}</div>
+        <div class="country-region">${d.region}</div>
+        <div class="country-meta">
+          <div class="cmeta-item">
+            <div class="cmeta-label">Avg Cost/Day</div>
+            <div class="cmeta-value">₹${d.costPerDay.toLocaleString()}</div>
+          </div>
+          <div class="cmeta-item">
+            <div class="cmeta-label">Best Season</div>
+            <div class="cmeta-value">${d.season}</div>
+          </div>
+          <div class="cmeta-item">
+            <div class="cmeta-label">Currency</div>
+            <div class="cmeta-value">${d.currency}</div>
+          </div>
+          <div class="cmeta-item">
+            <div class="cmeta-label">7-Day Budget</div>
+            <div class="cmeta-value">₹${(d.costPerDay*7).toLocaleString()}</div>
+          </div>
+        </div>
+        <div class="country-highlights">
+          ${(d.highlights||[]).slice(0,4).map(h=>`<span class="highlight-tag">${h}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openCountryModal(id) {
+  const dests = DB.get('destinations') || [];
+  const d = dests.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('cmodal-title').textContent = d.flag + ' ' + d.name;
+  document.getElementById('cmodal-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;">
+      <div class="bsum-card"><div class="bsum-label">Avg Cost Per Day</div><div class="bsum-value" style="font-size:18px">₹${d.costPerDay.toLocaleString()}</div></div>
+      <div class="bsum-card"><div class="bsum-label">Best Season</div><div class="bsum-value" style="font-size:18px;color:var(--forest)">${d.season}</div></div>
+      <div class="bsum-card"><div class="bsum-label">Currency</div><div class="bsum-value" style="font-size:18px;color:var(--charcoal)">${d.currency}</div></div>
+      <div class="bsum-card"><div class="bsum-label">5-Day Estimate</div><div class="bsum-value" style="font-size:18px">₹${(d.costPerDay*5).toLocaleString()}</div></div>
+    </div>
+    <div style="font-weight:600;margin-bottom:10px;color:var(--charcoal)">Top Highlights</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+      ${(d.highlights||[]).map(h=>`<span class="highlight-tag" style="font-size:13px;padding:6px 14px;">${h}</span>`).join('')}
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="planForDest(${d.id});closeModal('country-modal')">Plan Trip Here 🗺</button>
+      <button class="btn btn-secondary" onclick="closeModal('country-modal')">Close</button>
+    </div>
+  `;
+  document.getElementById('country-modal').classList.add('open');
+}
+
+function planForDest(id) {
+  document.getElementById('bp-dest').value = id;
+  showSection('budget');
+}
+
+// ===================== BOOKINGS =====================
+function populateDestSelects() {
+  const dests = DB.get('destinations') || [];
+  ['bp-dest','bk-dest'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">-- Select --</option>` +
+      dests.map(d => `<option value="${d.id}">${d.flag} ${d.name} (${d.region})</option>`).join('');
+    if (cur) sel.value = cur;
+  });
+}
+
+function addBooking() {
+  const name = document.getElementById('bk-name').value.trim();
+  const destId = document.getElementById('bk-dest').value;
+  const depart = document.getElementById('bk-depart').value;
+  const ret = document.getElementById('bk-return').value;
+  const travelers = parseInt(document.getElementById('bk-travelers').value) || 1;
+  const cost = parseFloat(document.getElementById('bk-cost').value) || 0;
+  if (!name || !destId || !depart) { toast('Please fill Trip Name, Destination, and Departure Date'); return; }
+  const bookings = DB.get('bookings') || [];
+  const dests = DB.get('destinations') || [];
+  const dest = dests.find(d => d.id == destId);
+  const booking = {
+    id: Date.now(),
+    userId: currentUser.username,
+    name, destId: parseInt(destId),
+    destName: dest ? dest.name : destId,
+    depart, return: ret, travelers, cost,
+    status: 'confirmed',
+    created: new Date().toLocaleDateString()
+  };
+  bookings.push(booking);
+  DB.set('bookings', bookings);
+  toast('Booking added successfully! 🎉');
+  ['bk-name','bk-depart','bk-return','bk-cost'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('bk-travelers').value = 2;
+  renderBookings();
+}
+
+function renderBookings() {
+  const bookings = (DB.get('bookings') || []).filter(b => b.userId === currentUser.username);
+  const tbody = document.getElementById('bookings-tbody');
+  if (!bookings.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--warm-gray);">No bookings yet. Add your first trip! ✈</td></tr>';
+    return;
+  }
+  tbody.innerHTML = bookings.map((b, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${b.name}</strong></td>
+      <td>${b.destName}</td>
+      <td>${b.depart}</td>
+      <td>${b.return || '—'}</td>
+      <td>${b.travelers}</td>
+      <td>₹${b.cost.toLocaleString()}</td>
+      <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm btn-success" onclick="cancelBooking(${b.id},'confirmed')">✓</button>
+          <button class="btn btn-sm btn-danger" onclick="cancelBooking(${b.id},'cancelled')">✕</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function cancelBooking(id, status) {
+  const bookings = DB.get('bookings') || [];
+  const bk = bookings.find(b => b.id === id);
+  if (bk) { bk.status = status === 'confirmed' ? 'confirmed' : 'cancelled'; }
+  DB.set('bookings', bookings);
+  toast(status === 'confirmed' ? 'Booking confirmed ✓' : 'Booking cancelled');
+  renderBookings();
+}
+
+// ===================== ADMIN =====================
+function setAdminTab(tab, btn) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('admin-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderAdminUsers() {
+  const users = DB.get('users') || [];
+  const bookings = DB.get('bookings') || [];
+  document.getElementById('admin-users-tbody').innerHTML = users.map(u => `
+    <tr>
+      <td><strong>${u.username}</strong></td>
+      <td>${u.fname||''} ${u.lname||''}</td>
+      <td>${u.email}</td>
+      <td><span class="status-badge ${u.role==='admin'?'status-confirmed':'status-pending'}">${u.role}</span></td>
+      <td>${bookings.filter(b=>b.userId===u.username).length}</td>
+      <td>
+        <div class="admin-actions">
+          ${u.username!=='admin'?`<button class="btn btn-sm btn-danger" onclick="deleteUser('${u.username}')">Delete</button>`:'<em style="color:var(--warm-gray);font-size:12px;">Protected</em>'}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function deleteUser(username) {
+  if (!confirm('Delete user ' + username + '?')) return;
+  let users = DB.get('users') || [];
+  users = users.filter(u => u.username !== username);
+  DB.set('users', users);
+  let bookings = DB.get('bookings') || [];
+  bookings = bookings.filter(b => b.userId !== username);
+  DB.set('bookings', bookings);
+  toast('User deleted.');
+  renderAdminUsers();
+}
+
+function renderAdminDests() {
+  const dests = DB.get('destinations') || [];
+  document.getElementById('admin-dest-tbody').innerHTML = dests.map(d => `
+    <tr>
+      <td style="font-size:24px">${d.flag}</td>
+      <td><strong>${d.name}</strong></td>
+      <td>${d.region}</td>
+      <td>₹${d.costPerDay.toLocaleString()}</td>
+      <td>${d.season}</td>
+      <td>
+        <div class="admin-actions">
+          <button class="btn btn-sm btn-secondary" onclick="editDest(${d.id})">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteDest(${d.id})">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function saveDest() {
+  const name = document.getElementById('dest-name').value.trim();
+  const region = document.getElementById('dest-region').value;
+  const flag = document.getElementById('dest-flag').value.trim();
+  const season = document.getElementById('dest-season').value.trim();
+  const cost = parseInt(document.getElementById('dest-cost').value) || 0;
+  const currency = document.getElementById('dest-currency').value.trim();
+  const highlights = document.getElementById('dest-highlights').value.split(',').map(h=>h.trim()).filter(Boolean);
+  const editId = document.getElementById('dest-edit-id').value;
+  if (!name || !cost) { toast('Please fill Name and Cost'); return; }
+  const dests = DB.get('destinations') || [];
+  if (editId) {
+    const d = dests.find(x => x.id == editId);
+    if (d) Object.assign(d, { name, region, flag, season, costPerDay:cost, currency, highlights });
+    toast('Destination updated ✓');
+  } else {
+    const newId = Math.max(0,...dests.map(d=>d.id)) + 1;
+    dests.push({ id:newId, name, region, flag:flag||'🌍', season, costPerDay:cost, currency:currency||'INR', highlights });
+    toast('Destination added ✓');
+  }
+  DB.set('destinations', dests);
+  clearDestForm();
+  renderAdminDests();
+  populateDestSelects();
+  renderHomeDestinations();
+}
+
+function editDest(id) {
+  const dests = DB.get('destinations') || [];
+  const d = dests.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('dest-name').value = d.name;
+  document.getElementById('dest-region').value = d.region;
+  document.getElementById('dest-flag').value = d.flag;
+  document.getElementById('dest-season').value = d.season;
+  document.getElementById('dest-cost').value = d.costPerDay;
+  document.getElementById('dest-currency').value = d.currency;
+  document.getElementById('dest-highlights').value = (d.highlights||[]).join(', ');
+  document.getElementById('dest-edit-id').value = id;
+  setAdminTab('destinations', document.querySelector('.admin-tab:nth-child(2)'));
+}
+
+function deleteDest(id) {
+  if (!confirm('Delete this destination?')) return;
+  let dests = DB.get('destinations') || [];
+  dests = dests.filter(d => d.id !== id);
+  DB.set('destinations', dests);
+  toast('Destination deleted.');
+  renderAdminDests();
+  populateDestSelects();
+  renderHomeDestinations();
+}
+
+function clearDestForm() {
+  ['dest-name','dest-flag','dest-season','dest-cost','dest-currency','dest-highlights','dest-edit-id'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+
+function renderAdminBookings() {
+  const bookings = DB.get('bookings') || [];
+  document.getElementById('admin-bookings-tbody').innerHTML = bookings.length ?
+    bookings.map(b => `
+      <tr>
+        <td>${b.userId}</td>
+        <td>${b.name}</td>
+        <td>${b.destName}</td>
+        <td>${b.depart}</td>
+        <td>₹${b.cost.toLocaleString()}</td>
+        <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+        <td>
+          <select onchange="adminChangeStatus(${b.id},this.value)" style="font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:4px;background:white;">
+            <option ${b.status==='confirmed'?'selected':''}>confirmed</option>
+            <option ${b.status==='pending'?'selected':''}>pending</option>
+            <option ${b.status==='cancelled'?'selected':''}>cancelled</option>
+          </select>
+        </td>
+      </tr>
+    `).join('') :
+    '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--warm-gray);">No bookings yet.</td></tr>';
+}
+
+function adminChangeStatus(id, status) {
+  const bookings = DB.get('bookings') || [];
+  const bk = bookings.find(b => b.id === id);
+  if (bk) bk.status = status;
+  DB.set('bookings', bookings);
+  toast('Status updated to ' + status);
+}
+
+function renderAdminStats() {
+  const users = DB.get('users') || [];
+  const bookings = DB.get('bookings') || [];
+  const dests = DB.get('destinations') || [];
+  const totalRev = bookings.reduce((a,b)=>a+b.cost,0);
+  document.getElementById('admin-stats-cards').innerHTML = `
+    <div class="bsum-card"><div class="bsum-label">Total Users</div><div class="bsum-value">${users.length}</div></div>
+    <div class="bsum-card"><div class="bsum-label">Total Bookings</div><div class="bsum-value" style="color:var(--forest)">${bookings.length}</div></div>
+    <div class="bsum-card"><div class="bsum-label">Total Revenue</div><div class="bsum-value">₹${totalRev.toLocaleString()}</div></div>
+    <div class="bsum-card"><div class="bsum-label">Destinations</div><div class="bsum-value" style="color:var(--gold)">${dests.length}</div></div>
+  `;
+  const byDest = {};
+  bookings.forEach(b => { byDest[b.destName] = (byDest[b.destName]||0) + b.cost; });
+  const max = Math.max(...Object.values(byDest), 1);
+  document.getElementById('admin-dest-breakdown').innerHTML = Object.entries(byDest).length ?
+    Object.entries(byDest).sort((a,b)=>b[1]-a[1]).map(([name,amt]) => `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <div style="width:120px;font-size:13px;color:var(--charcoal-mid)">${name}</div>
+        <div style="flex:1;height:20px;background:var(--sand-dark);border-radius:4px;overflow:hidden;">
+          <div style="width:${Math.round(amt/max*100)}%;height:100%;background:var(--terra);border-radius:4px;"></div>
+        </div>
+        <div style="width:90px;text-align:right;font-size:13px;font-weight:600;color:var(--terra)">₹${amt.toLocaleString()}</div>
+      </div>
+    `).join('') :
+    '<div style="color:var(--warm-gray);font-size:14px;padding:20px 0;">No booking data yet.</div>';
+}
+
+// ===================== INIT =====================
+initDB();
+document.getElementById('page-login').classList.add('active');
+</script>
+</body>
+</html>
+```
